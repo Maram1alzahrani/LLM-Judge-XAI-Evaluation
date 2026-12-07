@@ -1,0 +1,22 @@
+{
+  "best_params": {
+    "model__subsample": 0.8,
+    "model__num_leaves": 31,
+    "model__n_estimators": 400,
+    "model__min_child_samples": 15,
+    "model__max_depth": -1,
+    "model__learning_rate": 0.03,
+    "model__colsample_bytree": 0.8
+  },
+  "best_cv_f1": 0.7187529064011439,
+  "cv_splits": 5,
+  "cv_random_state": 42,
+  "preprocessing": "native LightGBM categorical features; Unknown category; numeric median imputation",
+  "software_versions": {
+    "python": "3.13.18",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.6.1",
+    "lightgbm": "4.6.0",
+    "shap": "0.54.1"
+  }
+}

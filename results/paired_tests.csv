@@ -1,0 +1,10 @@
+family,comparison,condition_a,condition_b,subset,n_paired,a_better,b_better,p_value,holm_adjusted_p
+primary,primary_H1_C2_vs_C1,C2,C1,all,600,112,174,0.00029478534315783065,0.0005895706863156613
+primary,primary_H2_C3_vs_C2,C3,C2,all,600,60,59,1.0,1.0
+secondary,secondary_C3_vs_C1_all,C3,C1,all,600,105,166,0.0002534414231360158,0.0005068828462720316
+secondary,secondary_C2_vs_C1_errors,C2,C1,errors,300,0,173,1.6704779438076223e-52,1.1693345606653356e-51
+secondary,secondary_C3_vs_C2_errors,C3,C2,errors,300,50,23,0.0021181727464006325,0.0021181727464006325
+secondary,secondary_C3_vs_C1_errors,C3,C1,errors,300,7,153,6.682061715165144e-37,4.0092370290990866e-36
+secondary,secondary_C2_vs_C1_correct,C2,C1,correct,300,112,1,2.195560136601449e-32,1.0977800683007244e-31
+secondary,secondary_C3_vs_C2_correct,C3,C2,correct,300,10,36,0.00015641720852954677,0.0004692516255886403
+secondary,secondary_C3_vs_C1_correct,C3,C1,correct,300,98,13,2.658284186005402e-17,1.0633136744021608e-16
