@@ -1,1 +1,31 @@
-## Primary experimental conditions* C1: Adult input features + fixed LightGBM prediction, no explanation.* C2: same input + numerical SHAP attributions.* C3: same input + deterministic template-generated natural-language renderingof the same SHAP attributions. C3 is NOT LLM-generated.Ground-truth labels are never sent to the judge.## InstallUse Python 3.13.18:```bashpython -m venv .venv# Windows: .venv\\\\\\\\Scripts\\\\\\\\activatepip install -r requirements.txt```Copy `.env.example` to `.env`, add your API key, and do not share `.env`.## Full workflowRun stages in this order:```bashpython run\\\_pipeline.py --stage preparepython run\\\_pipeline.py --stage trainpython run\\\_pipeline.py --stage sample --n-correct 300 --n-incorrect 300python run\\\_pipeline.py --stage explainpython run\\\_pipeline.py --stage judge --repeats 3python run\\\_pipeline.py --stage baselinespython run\\\_pipeline.py --stage analyze```For a small end-to-end smoke test, use a small sample and one repetition.Do not use `--no-tune` for final results: the confidence baseline requires theselected hyperparameters saved by the tuned training procedure.## Outputs* `artifacts/prepared/`: cleaned official Adult train/test partitions.* `artifacts/model/`: model, training metadata, full test predictions.* `artifacts/evaluation/`: balanced evaluation subset.* `artifacts/explanations/`: full-precision SHAP values and template text.* `results/`: raw calls, majority judgments, metrics, paired tests, bootstrap CIs,confidence baseline, and LLM-only baseline.The judge saves each API response after each call. Its run fingerprint includessample content, model ID, and prompt version. If old results do not match, itstops instead of silently mixing results. Archive old CSVs before starting adifferent run.## Analysis* Incorrect classifier predictions are the positive class for the primaryerror-detection metrics.* Reports precision on the balanced subset and prevalence-adjusted precision.* Reports acceptance rates separately for correct and incorrect classifierpredictions.* Performs two primary and seven secondary exact paired McNemar tests, withseparate Holm corrections for the primary and secondary families.* Computes 95% paired stratified bootstrap confidence intervals using 10,000resamples for balanced-accuracy and recall differences.* Invalid/tied judgments are excluded from metric calculations and their countsremain visible in `judge\\\_majority.csv`; the majority requires at least twovalid votes. Report invalid rates per condition.## ReproducibilityThe default evaluator is pinned to `gpt-4o-mini-2024-07-18`, temperature 0,JSON output, and independent API calls. The code records model ID, promptversion, timestamps, and token usage.
+Code, data and results for the paper. A GPT-4o-mini judge decides whether a fixed LightGBM prediction is correct, under different explanation formats.
+
+**Note on condition names:** the condition called **C4** in the code and result files is **C3** in the paper (natural-language SHAP written as sentences). C1 and C2 are the same in both.
+
+## Contents
+```
+run_pipeline.py     entry point for all stages
+dump_prompts.py     writes the exact prompts to results/prompt_examples.md
+src/                data, model, sampling, SHAP/explanations, prompts, judge, baselines, analysis
+data/raw/           Adult Income train/test files
+artifacts/          trained LightGBM model, predictions, 600-case evaluation sample, SHAP values
+results/            all judge calls, majority votes, metrics, tests, confidence intervals
+Additional_LLM_Judge/   Qwen2.5-7B-Instruct notebook and calls
+```
+The files `results/*_paper.csv` are tables may be used in the paper (C4 reported as C3).
+
+## Run (Python 3.13; no API key and no retraining needed)
+```bash
+pip install -r requirements.txt
+
+python run_pipeline.py --stage explain-variants
+python run_pipeline.py --stage judge --conditions all
+python run_pipeline.py --stage judge --cot --conditions C1,C2,C4 --repeats 1
+python run_pipeline.py --stage analyze --nl-condition C4
+python run_pipeline.py --stage analyze --cot
+```
+These re-read the saved judge calls (no API calls) and regenerate every table in `results/`.
+
+To collect new judge answers, copy `.env.example` to `.env`, add `OPENAI_API_KEY`, and run e.g. `python run_pipeline.py --stage judge --conditions C4`.
+
+Do not run `--stage all`, `train`, `sample` or `explain` unless you want a from-scratch replication: they retrain the model and overwrite the saved sample and SHAP values.

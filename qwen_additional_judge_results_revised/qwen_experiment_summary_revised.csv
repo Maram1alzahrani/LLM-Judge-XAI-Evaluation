@@ -1,0 +1,2 @@
+qwen_model,seed,selected_cases,balanced_correct_cases,balanced_incorrect_cases,conditions,repeats,expected_main_calls,actual_main_calls,invalid_final_outputs,paired_cases_used
+Qwen/Qwen2.5-7B-Instruct,42,100,50,50,"C1,C2,C4(internal); reported as C1,C2,C3",3,900,900,0,100

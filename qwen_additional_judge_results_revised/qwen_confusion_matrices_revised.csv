@@ -1,0 +1,4 @@
+Judge,Condition,Internal_condition,TN,FP,FN,TP
+Qwen2.5-7B-Instruct,C1,C1,17,33,4,46
+Qwen2.5-7B-Instruct,C2,C2,50,0,49,1
+Qwen2.5-7B-Instruct,C3,C4,50,0,49,1

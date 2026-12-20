@@ -14,3 +14,8 @@ FEATURES=["age","workclass","marital-status","occupation","relationship","race",
 TARGET="income"
 CAT=["workclass","marital-status","occupation","relationship","race","sex","native-country"]
 NUM=["age","capital-gain","capital-loss","hours-per-week","education-num"]
+
+# --- additions for the revision (review responses) ---
+PROMPT_VERSION_COT="adult-error-judge-v3-cot"   # chain-of-thought ablation (separate result files)
+TOPK=int(os.getenv("TOPK","3"))                  # number of features shown in the top-k conditions (C7, C8)
+VARIANTS=EXPL/"shap_explanation_variants.jsonl"  # extra explanation formats; the original SHAP file is never modified
