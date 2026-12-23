@@ -1,31 +1,65 @@
-Code, data and results for the paper. A GPT-4o-mini judge decides whether a fixed LightGBM prediction is correct, under different explanation formats.
+# Reproducibility Package
 
-**Note on condition names:** the condition called **C4** in the code and result files is **C3** in the paper (natural-language SHAP written as sentences). C1 and C2 are the same in both.
+Code, data, saved model artifacts, experiment outputs, and supplementary results for the study **“Can Large Language Models Detect Incorrect Machine Learning Predictions? A Comparative Study of SHAP Explanation Formats.”** The study evaluates whether GPT-4o-mini can identify incorrect LightGBM predictions when given the prediction alone or with SHAP explanations in different formats.
 
-## Contents
+## Condition names
+
+The code contains eight conditions. The three conditions used in the paper are:
+
+| Paper | Code | Description |
+|---|---|---|
+| C1 | C1 | Classifier prediction only |
+| C2 | C2 | Numerical SHAP attributions for all features |
+| C3 | C4 | Template-generated natural-language SHAP explanations written as sentences, using the same attribution information as C2 |
+
+**Important:** the paper's sentence-style condition C3 is labelled **C4** in the code and raw result files. Code condition C3 is an earlier, bulleted text version and is not the sentence-style condition reported as C3 in the revised paper.
+
+The additional code conditions are C3 (earlier bulleted SHAP text), C5 (prediction plus classifier confidence), C6 (numerical SHAP plus classifier confidence), C7 (top-three numerical SHAP features plus a combined remainder), and C8 (top-three sentence-style SHAP features plus a combined remainder).
+
+## Package contents
+
+```text
+run_pipeline.py                     Command-line entry point for the experiment pipeline
+dump_prompts.py                    Exports the prompts used by each condition
+requirements.txt                    Python dependencies
+.env.example                        Example environment-variable configuration
+src/                                Data preparation, LightGBM model, sampling, SHAP,
+                                    prompt construction, LLM calls, baselines, and analysis
+data/raw/                           Adult Income training and test source files
+artifacts/prepared/                 Cleaned train/test datasets
+artifacts/model/                    Saved LightGBM pipeline, test predictions, and metadata
+artifacts/evaluation/               Fixed 600-case evaluation sample
+artifacts/explanations/             Saved SHAP explanations and additional explanation variants
+results/                            GPT judge calls, majority decisions, baselines, metrics,
+                                    validity/unanimity summaries, paired tests, and bootstrap CIs
+qwen_additional_judge_results_revised/  Qwen2.5-7B-Instruct supplementary-judge notebook,
+                                        selected cases, raw calls, majority decisions, and summaries
 ```
-run_pipeline.py     entry point for all stages
-dump_prompts.py     writes the exact prompts to results/prompt_examples.md
-src/                data, model, sampling, SHAP/explanations, prompts, judge, baselines, analysis
-data/raw/           Adult Income train/test files
-artifacts/          trained LightGBM model, predictions, 600-case evaluation sample, SHAP values
-results/            all judge calls, majority votes, metrics, tests, confidence intervals
-Additional_LLM_Judge/   Qwen2.5-7B-Instruct notebook and calls
-```
-The files `results/*_paper.csv` are tables may be used in the paper (C4 reported as C3).
 
-## Run (Python 3.13; no API key and no retraining needed)
+## Setup
+
+Use Python 3.10 or later. From the package directory, install the dependencies:
+
 ```bash
-pip install -r requirements.txt
-
-python run_pipeline.py --stage explain-variants
-python run_pipeline.py --stage judge --conditions all
-python run_pipeline.py --stage judge --cot --conditions C1,C2,C4 --repeats 1
-python run_pipeline.py --stage analyze --nl-condition C4
-python run_pipeline.py --stage analyze --cot
+python -m pip install -r requirements.txt
 ```
-These re-read the saved judge calls (no API calls) and regenerate every table in `results/`.
 
-To collect new judge answers, copy `.env.example` to `.env`, add `OPENAI_API_KEY`, and run e.g. `python run_pipeline.py --stage judge --conditions C4`.
+The saved data, model, SHAP explanations, judge calls, and results are included, so the paper-aligned analysis can be regenerated without retraining the classifier or making new API calls.
 
-Do not run `--stage all`, `train`, `sample` or `explain` unless you want a from-scratch replication: they retrain the model and overwrite the saved sample and SHAP values.
+## Reproduce the saved analyses
+
+Run these commands from the package directory:
+
+```bash
+# Rebuild sentence-style and top-three explanation variants from saved SHAP values
+python run_pipeline.py --stage explain-variants
+
+# Regenerate the direct-answer analysis and paper-aligned CSV tables
+python run_pipeline.py --stage analyze --nl-condition C4
+
+# Regenerate the chain-of-thought analysis from its saved calls
+python run_pipeline.py --stage analyze --cot
+
+# Export the prompts for inspection / the paper appendix
+python dump_prompts.py
+```
